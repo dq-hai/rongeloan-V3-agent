@@ -51,7 +51,9 @@ public class CollectionController {
         s.scope.requireCustomer(actor(),customer,assign?"collection.assign":"collection.write");
         long owner=assign?f.assignee:actor();
         s.scope.requireCustomer(owner,customer,"collection.write");
-        return s.write(assign?"collection.assign":"collection.note",List.of(id,f),()->{
+        return s.write(assign?"collection.assign":"collection.note",List.of(id,f),()->persist(s,id,f,owner,assign));
+    }
+    static Map<String,Object> persist(BusinessStore s,String id,Follow f,long owner,boolean assign) {
             unchanged("ACTIVE".equals(s.one("SELECT state FROM loan_case WHERE id=? FOR UPDATE",id).get("state")));
             if(f.version==0)s.db.update("INSERT INTO collection_task(case_id,assignee,next_contact,promised_on) VALUES(?,?,?,?)",
                 id,owner,f.nextContact,f.promisedOn);
@@ -64,7 +66,6 @@ public class CollectionController {
             s.db.update("INSERT INTO collection_note(case_id,actor_id,note,next_contact,promised_on) VALUES(?,?,?,?,?)",
                 id,actor(),f.note,f.nextContact,f.promisedOn);
             return Map.of("id",id,"version",f.version+1,"assignee",owner);
-        });
     }
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('collection.write','collection.assign')")

@@ -191,6 +191,18 @@ def run(base):
     api(cp,dict(fields,version=0,assignee=api("identity/me",user=post)["id"]),manager)
     api(cp,dict(fields,version=1),post)
     assert len(api(cp,user=post))==2 and api("collections",user=post)[0]["late"]==5
+    def preview(user,text):
+        result=api("ask",dict(text=text,mode="rules"),user)
+        assert "proposal" not in result and result.get("action"),result
+        return dict(id=result["action"]["id"],decision="CONFIRM")
+    if os.getenv("RONG_TEST_AI"):
+        action="agent/actions"
+        follow=preview(post,f"登记跟进 {case}：已核实资料，下次联系明天")
+        stale=preview(post,f"登记跟进 {case}：再次联系，下次联系后天")
+        assert api(action,follow,post)["status"]=="EXECUTED"
+        api(action,stale,post,409)
+        assert api(cp,user=post)[0]["note"]=="已核实资料"
+        print("Agent collection note and stale task rejection OK",flush=True)
     txn("settle",10,"R-2",120000,422)
     paid=txn("settle",10,"R-2",120850)
     assert paid["state"]=="SETTLED" and api("collections",user=post)==[]
@@ -344,6 +356,32 @@ def run(base):
         assert api("ask",dict(text="帮我放款"),account)["source"]=="guard"
         assert any("370000" in r["text"] for r in api("ocr",png,account))
         print("Java to Python to Java: roles, six read tools, history, Qwen3 and OCR OK",flush=True)
+        edit=preview(account,"把客户 "+current["code"]+" 的职业改为店主")
+        api(action,edit,other,404)
+        api(action,dict(edit,value="改写"),account,422)
+        receipt=api(action,edit,account)
+        assert api(action,edit,account)["requestId"]==receipt["requestId"]
+        updated=api(path,user=account)
+        assert updated["profile"]["occupation"]=="店主" and updated["profile"]["contacts"][0]["phone"]=="****8888"
+        announce=preview(admin,"将工作台公告改为系统维护测试")
+        assert api(action,announce,admin)["count"]==1 and api("settings",user=admin)["announcement"]=="系统维护测试"
+        api("ask",dict(text=f"下架产品 {pid}",mode="rules"),account,403)
+        drop=preview(product,"把年利率超过 5% 的贷款产品全部下架")
+        assert api(pp,user=product)["active"]
+        cancel=preview(product,f"下架产品 {pid}")
+        assert api(action,dict(cancel,decision="CANCEL"),product)["status"]=="CANCELLED"
+        api(action,cancel,product,409)
+        assert api(action,drop,product)["count"]==1 and not api(pp,user=product)["active"]
+        assert api(action,drop,product)["duplicate"]
+        assert api(action,preview(product,f"上架产品 {pid}"),product)["count"]==1
+        assert api(pp,user=product)["active"]
+        added=api("products",dict(p,name="批量冲突测试",rate=7),product)
+        batch=preview(product,"下架所有年利率大于 5% 的贷款产品")
+        assert api(action,preview(product,"下架产品 "+str(added["id"])),product)["count"]==1
+        api(action,batch,product,409)
+        assert api(pp,user=product)["active"]
+        api("products/"+str(added["id"])+"?version=2",user=product,method="DELETE")
+        print("Agent preview, ownership, field guards, profile, announcement, product, rollback and receipts OK",flush=True)
 
     if os.getenv("RONG_WEB_TEST"):
         import subprocess

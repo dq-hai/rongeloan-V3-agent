@@ -22,7 +22,7 @@ export async function send(path:string,body?:any,method=body===undefined?'GET':'
   return r
  }catch(e:any){
   if(e.status===401&&token===access()&&!['ask','ocr'].includes(path))logoutExpired()
-  if(['ask','agent/check'].includes(path)&&e instanceof Error)e.message+=' · 请求编号 '+headers['X-Request-ID']
+  if(['ask','agent/check','agent/actions'].includes(path)&&e instanceof Error)e.message+=' · 请求编号 '+headers['X-Request-ID']
   throw e
  }
 }
@@ -184,6 +184,6 @@ export async function onlineApi(input:string,x:D):Promise<D>{
   const {added,removed,kept,neither}=r.groups
   return {before:removed.length+kept.length,after:added.length+kept.length,add:added,remove:removed,total:added.length+removed.length+kept.length+neither.length}
  }
- if(['ask','ocr','agent/check'].includes(path))return send(path,x)
+ if(['ask','ocr','agent/check','agent/actions'].includes(path))return send(path,x)
  throw Error('未支持的接口 '+path)
 }

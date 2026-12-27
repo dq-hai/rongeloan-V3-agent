@@ -3,6 +3,7 @@ export type Context={ref:string, prior:string[], topic:string, guide:string,cust
 export const emptyContext=():Context=>({ref:'',prior:[],topic:'',guide:''})
 export function nextContext(previous:Context,reply:Record<string,any>,question:string):Context{
  const tool=reply.tool
+ if(tool==='action')return previous
  if(tool==='reset')return emptyContext()
  if(reply.topic==='portfolio')return {...emptyContext(),topic:'portfolio'}
  if(tool==='planner'&&!reply.ref&&!reply.ids?.length&&!reply.customer)return previous

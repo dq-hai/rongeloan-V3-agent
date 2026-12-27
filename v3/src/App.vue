@@ -412,7 +412,7 @@ onMounted(async()=>{
 </template>
 <button type="submit" class="primary block" v-if="(drawer!=='申请详情'||op)&&(drawer!=='系统设置'||settingsEditor)"  :disabled="pending||(drawer==='申请详情'&&seconds>0)">{{pending?'保存中':drawer==='申请详情'&&seconds?'阅读 '+seconds+' 秒':'确认'+(drawer==='申请详情'?op:'保存')}}</button>
 </form></section></div>
-<Agent v-if="!old" :role="role" :remote="remote" ref="agent" :actor="(current?.userName||session.actor)+'@'+role" :can-stats="!server||[0,1,2,4,5,6,8,9].includes(role)" :monitor="server?[2,8].includes(role):role===2" :engines="session.engines" :prompts="lab.defaults?.prompts||[]" @detail="detail"/>
+<Agent v-if="!old" :role="role" :remote="remote" ref="agent" :actor="(current?.userName||session.actor)+'@'+role" :can-stats="!server||[0,1,2,4,5,6,8,9].includes(role)" :monitor="server?[2,8].includes(role):role===2" :engines="session.engines" :prompts="lab.defaults?.prompts||[]" @detail="detail" @changed="drawer='';refresh().catch(report)"/>
 </div>
 <div v-else class="panel">正在连接工作台… <button @click="openNetwork=true">选择数据源</button></div>
 <button class="toast" v-if="notice&&!error" @click="error='';notice=''">{{error||notice}}　×</button>

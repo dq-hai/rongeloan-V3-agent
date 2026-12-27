@@ -278,6 +278,10 @@ AGENT=graph()
 
 
 def ask(question:Question,get,scopes):
+    from agent_actions import candidate,propose
+    if candidate(question.text):
+        direct=propose(question,get)
+        if direct:return direct
     from portfolio import interpret
     direct=interpret(question,get)
     if direct:return direct

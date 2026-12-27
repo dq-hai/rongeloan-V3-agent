@@ -9,7 +9,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel,Field,ConfigDict
 from .core import *
 from .agent import ask,engines,BOOK
-from . import operations, agent_bridge
+from . import operations, agent_bridge, action_store
 import uuid
 
 sessions={}
@@ -348,21 +348,32 @@ class Question(Obj):
 def chat(x:Question,s=Depends(auth)):
     try:
         from plan_model import enabled
-        if agent_bridge.EXTENDED.search(x.text) or enabled(x.mode,x.text):
+        from agent_actions import candidate
+        if candidate(x.text) or agent_bridge.EXTENDED.search(x.text) or enabled(x.mode,x.text):
             out=agent_bridge.investigate(x,s)
         else:out=ask(x.text,x.mode,x.ref,x.prior,x.topic,x.guide,x.customer,x.page,s)
     except ValueError as e:raise HTTPException(422,str(e))
     except Exception:raise HTTPException(503,'推理失败，请检查服务配置。未切换为模拟结果。')
     with connect(True) as db:
+        if out.get('proposal'):action_store.preview(db,s,out)
         if out.get('report'):
             rid=str(uuid.uuid4())
             pending=s.setdefault('reports',{})
             pending[rid]=(out['ref'],out['facts']['申请版本'])
             if len(pending)>20:pending.pop(next(iter(pending)))
             out['reportId']=rid
-        record(db,s['actor'],out.get('ref') or '助手','只读查询',
+        record(db,s['actor'],out.get('ref') or '助手','操作预览' if out.get('action') else '只读查询',
                out['source']+' / '+out.get('tool','拦截')+' / '+' → '.join(out.get('steps',[])),None)
     return out
+
+class ActionDecision(Obj):
+    id:uuid.UUID
+    decision:Literal['CONFIRM','CANCEL']
+
+@app.post(route+'/agent/actions')
+def decide_action(x:ActionDecision,s=Depends(auth),x_request_id:str=Header(min_length=1,max_length=128)):
+    with connect(True) as db:
+        return action_store.decide(db,s,str(x.id),x.decision,x_request_id)
 
 class ReportCheck(Obj):
     id:uuid.UUID

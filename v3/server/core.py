@@ -33,6 +33,12 @@ def init():
         db.execute('CREATE TABLE IF NOT EXISTS config(id TEXT PRIMARY KEY,body TEXT NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, at INTEGER, ref TEXT, actor TEXT, action TEXT, note TEXT, request TEXT UNIQUE)')
         db.execute('CREATE INDEX IF NOT EXISTS ref_idx ON events(ref,id)')
+        db.execute("""CREATE TABLE IF NOT EXISTS agent_action(
+            id TEXT PRIMARY KEY,owner TEXT NOT NULL,proposal TEXT,expires INTEGER NOT NULL,
+            status TEXT NOT NULL,receipt TEXT)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS follow_schedule(
+            event_id INTEGER PRIMARY KEY REFERENCES events(id),next_contact TEXT NOT NULL)""")
+        db.execute('CREATE INDEX IF NOT EXISTS action_expiry ON agent_action(expires)')
         if db.execute('SELECT 1 FROM config').fetchone():return
         data=json.loads((BASE/'server/seed.json').read_text(encoding='utf-8'))
         t=now()

@@ -74,9 +74,9 @@ def lookup(path,meta,rows,index,session):
         if not user:raise Unavailable('未找到对应的本地客户。')
         if base=='risk':
             return [dict(r,created_at=r['at'],actor_id=r['actor']) for r in user.get('records',[])]
-        return dict(id=uid,name=user['name'],code=user.get('code'),watch=user.get('watch',False),
+        return dict(id=uid,version=meta["revision"],name=user['name'],code=user.get('code'),watch=user.get('watch',False),
                     frozen=user.get('frozen',False),materials=[],profile=user,
-                    changes=[r for r in events(user.get('code','')) if r['action']=='新增客户'])
+                    changes=[r for r in events(user.get('code','')) if r['action'] in ('新增客户','修改客户档案')])
     if base=='products':
         if not key:return [dict(id=v['id'],product=product(v)) for v in meta['products']]
         choices=meta['products']+[r['product'] for r in rows]
@@ -112,10 +112,16 @@ def lookup(path,meta,rows,index,session):
             return dict(previous=rule['v'],candidate=candidate['v'],groups=groups)
     if path=='collections':
         end=str(date.today()+timedelta(days=7))
-        upcoming=sorted((r for r in rows if r['s']==4 and r['due']<=end),key=lambda r:r['due'])
+        upcoming=sorted((dict(r,next_contact=r.get('nextContact')) for r in rows
+                         if r['s']==4 and (r['due']<=end or (r.get('nextContact') or '9999')<=str(date.today()))),
+                        key=lambda r:r['due'])
         return upcoming[(page-1)*50:page*50]
     if base=='collections' and key:
-        records=[r for r in events(key) if r['action']=='登记跟进']
+        with connect() as db:
+            records=[dict(created_at=t,actor_id=a,note=n,next_contact=d) for t,a,n,d in db.execute(
+                """SELECT e.at,e.actor,e.note,f.next_contact FROM events e
+                   LEFT JOIN follow_schedule f ON f.event_id=e.id
+                   WHERE e.ref=? AND e.action='登记跟进' ORDER BY e.id""",(key,))]
         if not records and index[key].get('follow'):records=[dict(note=index[key]['follow'])]
         return records[::-1]
     if path in ('staff','staff/options','audit'):

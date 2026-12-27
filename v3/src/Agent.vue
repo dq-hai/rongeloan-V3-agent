@@ -4,6 +4,7 @@ import {Sparkles,ArrowUp,X,BookOpen,ChevronRight,RotateCcw,LoaderCircle} from 'l
 import {taskIndex,preset} from './agentHistory'
 import {emptyContext,nextContext,memory} from './agentContext'
 import {scope} from './network'
+import ActionCard from './ActionCard.vue'
 import PlanResult from './PlanResult.vue'
 import Investigation from './Investigation.vue'
 import AgentData from './AgentData.vue'
@@ -11,7 +12,7 @@ import AgentTrend from './AgentTrend.vue'
 import {useWarnings} from './useWarnings'
 import {api,type RecordData} from './api'
 const props=defineProps<{engines:RecordData,remote:boolean,role:number,prompts:string[],actor:string,monitor:boolean,canStats:boolean}>()
-const emit=defineEmits<{detail:[id:string],close:[]}>()
+const emit=defineEmits<{detail:[id:string],close:[],changed:[]}>()
 const {alerts,issue,checking,refresh}=useWarnings(()=>props.monitor?props.actor:'')
 const mode=ref((props.engines.local||props.engines.requestModel)?'local':'rules')
 const context=ref(emptyContext())
@@ -43,6 +44,20 @@ function rerun(task:string,id:string){
  void send((id+' '+task).trim())
 }
 const menu=ref<HTMLDetailsElement>(),input=ref<HTMLInputElement>()
+const examples=computed(()=>{
+ const local=!props.engines.requestModel
+ const role=props.role
+ return [
+  ...(role===3?['下架产品 1','把年利率超过 5% 的贷款产品全部下架']:[]),
+  ...(role===(local?0:4)?[caseId.value||context.value.customer?'把这个客户的城市改为苏州':local?'把客户 KH00001 的城市改为苏州':'把客户 客户编号 的城市改为苏州']:[]),
+  ...(role===2?['登记跟进 '+(caseId.value||'申请编号')+'：已联系客户，下次联系明天']:[]),
+  ...(role===(local?3:7)?['将工作台公告改为周五下午系统维护']:[])
+ ]
+})
+function actionChanged(){
+ emit('changed')
+ if(props.monitor)void refresh()
+}
 const groups=computed(()=>{
  const local=!props.engines.requestModel
  return [
@@ -95,6 +110,11 @@ defineExpose({open,reset,show,alerts})
 <select aria-label="推理模式" v-model="mode" @change="reset" :disabled="busy">
 <option v-if="engines.local||engines.requestModel" value="local">{{engines.requestModel?'尝试后端模型 · 失败时回到规则':remote?'后端推理':'本机推理 · Qwen3 0.6B'}}</option><option v-if="engines.local||engines.requestModel" value="planner">自主规划 · Qwen3 多步查询</option><option value="rules">规则查数 · 无大模型</option><option v-if="engines.cloud" value="cloud">云端推理 · 传输模拟数据</option></select>
 <div ref="box" class="thread">
+<details v-if="examples.length" class="operations">
+<summary>业务操作 · 确认后执行</summary>
+<section><small>选择示例后，请替换编号和内容。发送只会生成预览。</small>
+<div class="flex wrap"><button v-for="example in examples" :disabled="busy" @click="choose(example+'…')">{{example}}</button></div>
+</section></details>
 <details class="queries" ref="menu"><summary>业务数据查询</summary>
 <section v-for="group in groups">
 <small>{{group[0]}}</small><div class="flex wrap"><button v-for="label of group.slice(1)" :disabled="busy" @click="choose(label)">{{label}}</button></div>
@@ -113,7 +133,7 @@ defineExpose({open,reset,show,alerts})
 <details v-for="row in alerts" :key="row.id"><summary>{{row.id}} · {{row.reason}}</summary>
 <p>通知草稿（未发送）</p><p>{{row.draft}}</p><button class="link" @click="close();emit('detail',row.id)">查看申请</button></details>
 </details>
-<section v-if="!turns.length"><div class="aid"><Sparkles/><h2>从哪项工作开始？</h2><p>{{remote?'按当前账号权限核查申请、还款和制度。权限与推理能力由服务端决定。':'读取当前模拟库，核对材料和还款记录，检索内部演示手册。'}}仅供人工核查。</p></div>
+<section v-if="!turns.length"><div class="aid"><Sparkles/><h2>从哪项工作开始？</h2><p>{{remote?'按当前账号权限核查申请、还款和制度。权限与推理能力由服务端决定。':'读取当前模拟库，核对材料和还款记录，检索内部演示手册。'}}业务变更需核对后确认。</p></div>
 <div v-if="canStats" class="flex wrap periods"><button @click="send('累计放款金额')">累计放款</button><button @click="send('贷款总笔数')">贷款笔数</button><button @click="send('客户总数')">客户数</button></div>
 <div v-if="canStats" class="flex wrap periods"><button v-for="name of ['日报','周报','月报','近七天趋势']" @click="send('经营'+name)">{{name}}</button></div>
 <div v-if="canStats" class="flex wrap periods"><button @click="send('最新一笔贷款申请是什么')">最新申请</button><button @click="send('最近五笔申请')">最近五笔</button></div>
@@ -122,9 +142,10 @@ defineExpose({open,reset,show,alerts})
 <article v-for="t in turns" :key="t.key"><div class="question">{{t.q}}</div>
 <div v-if="t.problem" class="warn">{{t.problem}}</div>
 <div v-else-if="!t.a" class="flex"><LoaderCircle class="spin"/> 正在核对数据…</div>
-<div v-else class="reply"><div class="flex"><b>{{t.a.title||names[t.a.tool]||'权限检查'}}</b><small>{{t.a.model|| (t.a.source==='guard'?'已拦截':t.a.source==='rules'?'规则查询':'未生成')}} {{t.a.ms}} ms</small></div>
+<div v-else class="reply"><div class="flex"><b>{{t.a.title||names[t.a.tool]||'权限检查'}}</b><small>{{t.a.model|| (t.a.source==='guard'?'已拦截':t.a.source==='rules'?(t.a.action?'规则预览':'规则查询'):'未生成')}} {{t.a.ms}} ms</small></div>
 <div v-if="t.a.plan?.length>1" class="steps"><span v-for="item in t.a.plan">{{names[item]}}</span></div>
 <p class="answer">{{t.a.answer}}</p>
+<ActionCard v-if="t.a.action" :action="t.a.action" :busy="busy" :remote="remote" @changed="actionChanged"/>
 <PlanResult v-if="t.a.orchestration" :answer="t.a" :busy="busy" @query="q=>send(q)"/>
 <small v-else-if="t.a.blocked" class="warn">模型草稿已拦截 · 以核查数据为准</small>
 <small v-else-if="t.a.usage">模型输出 {{t.a.usage.completion_tokens}} tokens · 请复核生成内容</small>
@@ -148,13 +169,13 @@ defineExpose({open,reset,show,alerts})
 <button v-if="context.prior.length>1" @click="send(caseId?'下一笔详情':'第一笔详情')" :disabled="!!caseId&&caseId===context.prior.at(-1)">{{caseId?'下一笔':'第一笔'}}</button>
 <button v-if="context.guide" @click="send('查看原文')">查看原文</button>
 </div></div>
-<form class="ask" @submit.prevent="send(text)"><input ref="input" aria-label="输入问题" placeholder="问我一笔申请，或追问「核查第二笔」" maxlength="350" v-model="text"/><button class="primary" :disabled="busy||!text.trim()"><ArrowUp/></button></form><small>{{engines.requestModel?'按员工权限只读查询':'仅处理演示数据'}} · 可复核报告，审批和放款由人工办理</small>
+<form class="ask" @submit.prevent="send(text)"><input ref="input" aria-label="输入问题" placeholder="输入问题或业务操作指令" maxlength="350" v-model="text"/><button class="primary" :disabled="busy||!text.trim()"><ArrowUp/></button></form><small>{{engines.requestModel?'按岗位权限查询与执行':'仅处理演示数据'}} · 变更需确认，审批和放款由人工办理</small>
 </section></div>
 </template>
 <style scoped>
-.queries{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:#145f56}
-.queries section{margin:10px 0}.queries .flex{gap:6px;margin-top:4px}
-.queries button{font-size:12px;padding:6px 9px}
+.operations,.queries{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:#145f56}
+.operations section,.queries section{margin:10px 0}.operations .flex,.queries .flex{gap:6px;margin-top:4px}
+.operations button,.queries button{font-size:12px;padding:6px 9px}
 .context{background:#f1f8f7;border-radius:8px;padding:6px 10px}
 .context small{overflow-wrap:anywhere;min-width:0}
 .context button{font-size:12px;padding:5px 8px}

@@ -33,7 +33,13 @@ const fs=require('node:fs')
   const [file]=await Promise.all([p.waitForEvent('download'),click('导出调查报告')])
   assert.match(require('node:fs').readFileSync(await file.path(),'utf8'),/待核事项/)
   await click('退回重查')
-  await click('重新调查')
+  const [regenerated]=await Promise.all([
+    p.waitForResponse(r=>r.url().endsWith('/ask')&&r.request().method()==='POST'
+      &&r.request().postDataJSON().text.includes('综合调查报告'),{timeout:65000}),
+    click('重新调查')
+  ])
+  assert.equal(regenerated.status(),200)
+  assert.ok((await regenerated.json()).reportId)
   await click('确认已核对')
   await p.locator('.investigation strong').filter({hasText:'已核对'}).waitFor()
   await p.getByTitle('清空对话').click()

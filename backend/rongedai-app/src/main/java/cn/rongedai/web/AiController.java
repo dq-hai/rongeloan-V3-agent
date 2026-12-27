@@ -27,14 +27,15 @@ import java.io.IOException;
 @Profile("db | prod")
 public class AiController {
     private final BusinessStore s;
+    private final AgentActionController actions;
     private final String key;
     private final String base;
     private final HttpClient client=HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(3))
         .followRedirects(HttpClient.Redirect.NEVER).build();
 
-    AiController(BusinessStore s,@Value("${RONG_AI_KEY:}") String key,
+    AiController(BusinessStore s,AgentActionController actions,@Value("${RONG_AI_KEY:}") String key,
         @Value("${RONG_AI_URL:http://127.0.0.1:8001}") String base){
-        this.s=s;this.key=key;this.base=base;
+        this.s=s;this.actions=actions;this.key=key;this.base=base;
         var uri=URI.create(base);
         if(!"https".equals(uri.getScheme()) && !("http".equals(uri.getScheme()) &&
             Set.of("127.0.0.1","localhost").contains(uri.getHost())))throw new IllegalArgumentException("Invalid AI address");
@@ -63,6 +64,7 @@ public class AiController {
     public Object ask(@RequestBody JsonNode input,HttpServletRequest request){
         valid(input.toString().length()<5000,"查询过长");
         var result=(JsonNode)invoke("ask",input.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8),request.getHeader("Authorization"));
+        if(result.hasNonNull("proposal"))actions.prepare((com.fasterxml.jackson.databind.node.ObjectNode)result);
         if(result.hasNonNull("report") && result.path("facts").path("申请版本").asLong()>0) {
             String id=UUID.randomUUID().toString();
             s.db.update("INSERT INTO agent_report(id,case_id,case_version,author,digest) VALUES(?,?,?,?,?)",
@@ -71,7 +73,7 @@ public class AiController {
             ((com.fasterxml.jackson.databind.node.ObjectNode)result).put("reportId",id);
         }
         s.db.update("INSERT INTO audit_log(actor_id,request_id,action,target_id,result,details) VALUES(?,?,?,?,'OK',?)",
-            actor(),org.slf4j.MDC.get("requestId"),"agent."+result.path("tool").asText(),result.path("ref").asText(),
+            actor(),org.slf4j.MDC.get("requestId"),"agent."+result.path("tool").asText(),result.path("action").path("id").asText(result.path("ref").asText()),
             s.json(Map.of("steps",result.path("steps"),"reportId",result.path("reportId").asText(""),"source",result.path("source"),"ms",result.path("ms"))));
         return result;
     }

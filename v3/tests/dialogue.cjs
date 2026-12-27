@@ -89,6 +89,23 @@ module.exports=async function dialogue(p,click,local){
  await click('清除关联')
  assert.equal((await ask('它的期限呢')).tool,'clarify')
  await p.getByTitle('清空对话').click()
+ const instruction='把 '+latest.ref+' 的城市改为测试城'
+ const change=await ask(instruction)
+ assert.ok(change.action?.items[0].after==='测试城')
+ async function decide(label,status){
+   const [res]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/agent/actions')&&r.request().method()==='POST'),
+     agent.locator('.action-card').last().getByRole('button',{name:label}).click()])
+   assert.equal(res.status(),200)
+   assert.equal((await res.json()).status,status)
+   await agent.locator('.action-card').last().getByText(/请求编号/).waitFor()
+ }
+ if(local&&process.env.SCREEN_DIR)await agent.screenshot({path:require('node:path').join(process.env.SCREEN_DIR,'助手执行预览.png')})
+ await decide('取消操作','CANCELLED')
+ await ask(instruction)
+ await decide('确认执行','EXECUTED')
+ assert.ok(JSON.stringify(await ask(latest.ref+' 的客户档案')).includes('测试城'))
+ console.log('Agent change preview, cancel, confirm, readback OK')
+ await p.getByTitle('清空对话').click()
  await p.locator('.recent summary').click()
  await click('清除历史')
  await p.getByTitle('关闭助手').click()

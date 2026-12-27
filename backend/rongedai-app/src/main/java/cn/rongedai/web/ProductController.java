@@ -51,7 +51,10 @@ public class ProductController {
     private Object save(long key,Product p){
         valid(p.minAmount.compareTo(p.maxAmount)<=0 && p.minTerm<=p.maxTerm && p.minAge<=p.maxAge &&
             METHODS.containsAll(p.methods) && !(p.active && p.upcoming),"金额、期限、年龄、还款方式或状态不合法");
-        return store.write("product.save",List.of(key,p),()->{
+        return store.write("product.save",List.of(key,p),()->persist(store,key,p));
+    }
+    static Map<String,Object> persist(BusinessStore store,long key,Product p) {
+            var db=store.db;
             long id=key;
             int v=1;
             if(id==0) {
@@ -66,7 +69,6 @@ public class ProductController {
             db.update("INSERT INTO product_version VALUES(?,?,?,?,?,?,?,?,?,?)",
                 id,v,p.name,p.rate,p.fee,p.minAmount,p.maxAmount,p.minTerm,p.maxTerm,store.json(doc));
             return Map.of("id",id,"version",v);
-        });
     }
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('product.write')")
