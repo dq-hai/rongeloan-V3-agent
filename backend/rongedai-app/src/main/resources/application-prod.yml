@@ -1,0 +1,5 @@
+spring.main.banner-mode: off
+springdoc.api-docs.enabled: false
+springdoc.swagger-ui.enabled: false
+logging.level.root: INFO
+rong.origins: ${RONG_ALLOWED_ORIGINS:}

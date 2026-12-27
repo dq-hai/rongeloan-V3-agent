@@ -1,0 +1,53 @@
+{
+  "records": 20000,
+  "warmup": 10,
+  "start": {
+    "jvm_threads_live_threads": 27.0,
+    "jvm_gc_pause_seconds_count": 1.0,
+    "jvm_gc_pause_seconds_sum": 0.004,
+    "jvm_gc_pause_seconds_max": 0.004,
+    "hikaricp_connections_acquire_seconds_sum": 0.0009,
+    "hikaricp_connections_acquire_seconds_count": 3.0,
+    "hikaricp_connections_timeout_total": 0.0,
+    "heap_MiB": 94.3
+  },
+  "load": [
+    {
+      "workers": 1,
+      "requests": 60,
+      "errors": 0,
+      "rps": 45.43,
+      "p95_ms": 35.08,
+      "p99_ms": 37.24
+    },
+    {
+      "workers": 4,
+      "requests": 60,
+      "errors": 0,
+      "rps": 276.38,
+      "p95_ms": 31.43,
+      "p99_ms": 33.2
+    },
+    {
+      "workers": 8,
+      "requests": 60,
+      "errors": 0,
+      "rps": 629.35,
+      "p95_ms": 21.04,
+      "p99_ms": 21.95
+    }
+  ],
+  "end": {
+    "jvm_threads_live_threads": 27.0,
+    "jvm_gc_pause_seconds_count": 1.0,
+    "jvm_gc_pause_seconds_sum": 0.004,
+    "jvm_gc_pause_seconds_max": 0.004,
+    "hikaricp_connections_acquire_seconds_sum": 0.0066184,
+    "hikaricp_connections_acquire_seconds_count": 573.0,
+    "hikaricp_connections_timeout_total": 0.0,
+    "heap_MiB": 138.3
+  },
+  "queries": "SELECT COUNT ( * ) FROM `audit_log` `l` WHERE ( `l` . `actor_id` = ? OR EXISTS ( SELECT ? FROM `staff_role` `sr` JO\t190\t0.306\t0.928\t570\nSELECT `l` . `actor_id` , `l` . `request_id` , `l` . `action` , `l` . `target_id` , `l` . `result` , `UNIX_TIMESTAM\t189\t0.303\t0.881\t564",
+  "indexed": "1\tSIMPLE\taudit_log\tNULL\tref\tidx_audit_request\tidx_audit_request\t258\tconst\t1\t100.00\tNULL",
+  "substring": "1\tSIMPLE\taudit_log\tNULL\tALL\tNULL\tNULL\tNULL\tNULL\t20148\t100.00\tUsing where"
+}

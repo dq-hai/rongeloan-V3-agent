@@ -1,0 +1,132 @@
+[
+  {
+    "name": "小微企业经营贷",
+    "category": "企业信用贷",
+    "annualRate": 3.65,
+    "minTerm": 6,
+    "maxTerm": 36,
+    "minAge": 22,
+    "maxAge": 60,
+    "sellingPoints": "手续简便当天到账\n纯信用无抵押\n在线申请自动审批\n额度最高500万",
+    "description": "本产品是专为小微企业主、个体工商户研发的短期资金融通产品。主要基于企业的纳税信用、开票数据进行风控建模。特点：纯信用、无抵押、支用快。单笔申请最高可达500万，有效解决企业季节性资金周转难题。",
+    "id": 1,
+    "code": "LOAN-PRD-20231001",
+    "status": "销售中",
+    "minAmount": 10000,
+    "maxAmount": 5000000,
+    "repaymentMethods": [
+      "等额本息"
+    ],
+    "entryNotes": [
+      "经营时长满 24 个月",
+      "纳税等级 A 或 B 级",
+      "近 6 个月无逾期记录",
+      "无重大司法失信记录"
+    ],
+    "sampleReport": {
+      "综合健康分": "87 / 100",
+      "资产质量": "92%",
+      "通过效率": "72%",
+      "客户满意": "88%",
+      "逾期控制": "80%",
+      "在贷余额": "1.2 亿元",
+      "逾期率": "0.8%",
+      "提前还款": "11%"
+    }
+  },
+  {
+    "name": "菁英个人信用贷",
+    "category": "消费金融",
+    "annualRate": 4.25,
+    "minTerm": 3,
+    "maxTerm": 12,
+    "minAge": 22,
+    "maxAge": 55,
+    "sellingPoints": "纯信用快审批\n手续极简\n适合稳定收入群体",
+    "description": "面向稳定收入客群的个人信用贷款产品，适合消费、装修、教育等场景。",
+    "id": 2,
+    "code": "LOAN-PRD-20231002",
+    "status": "销售中",
+    "minAmount": 5000,
+    "maxAmount": 300000,
+    "repaymentMethods": [
+      "等额本金"
+    ]
+  },
+  {
+    "name": "安家房产抵押贷",
+    "category": "抵押贷款",
+    "annualRate": 3.2,
+    "minTerm": 12,
+    "maxTerm": 120,
+    "minAge": 22,
+    "maxAge": 65,
+    "sellingPoints": "额度高达2000万\n期限最长10年\n利率低至3.2%",
+    "description": "面向有房产抵押物客户的大额贷款产品，额度高、期限长、利率低。",
+    "id": 3,
+    "code": "LOAN-PRD-20231003",
+    "status": "销售中",
+    "minAmount": 100000,
+    "maxAmount": 20000000,
+    "repaymentMethods": [
+      "等额本息"
+    ]
+  },
+  {
+    "name": "税信通经营贷",
+    "category": "企业信用贷",
+    "annualRate": 3.88,
+    "minTerm": 6,
+    "maxTerm": 24,
+    "minAge": 22,
+    "maxAge": 60,
+    "sellingPoints": "基于纳税信用授信\n线上全程无纸化\n快速审批放款",
+    "description": "基于企业纳税数据评估授信的经营贷款，适用于短期经营周转。",
+    "id": 4,
+    "code": "LOAN-PRD-20231004",
+    "status": "销售中",
+    "minAmount": 10000,
+    "maxAmount": 1000000,
+    "repaymentMethods": [
+      "等额本息"
+    ]
+  },
+  {
+    "name": "绿行车贷",
+    "category": "消费金融",
+    "annualRate": 1.99,
+    "minTerm": 12,
+    "maxTerm": 60,
+    "minAge": 18,
+    "maxAge": 60,
+    "sellingPoints": "超低利率1.99%\n支持新能源车型\n最长5年还款期",
+    "description": "面向新能源及节能环保车辆购置的专项贷款，利率优惠，手续简便，助力绿色出行。",
+    "id": 5,
+    "code": "LOAN-PRD-20231005",
+    "status": "即将上线",
+    "minAmount": 10000,
+    "maxAmount": 800000,
+    "repaymentMethods": [
+      "等额本息"
+    ]
+  },
+  {
+    "name": "启航助学贷款",
+    "category": "消费金融",
+    "annualRate": 0,
+    "minTerm": 0,
+    "maxTerm": 0,
+    "minAge": 18,
+    "maxAge": 30,
+    "sellingPoints": "全程免息\n面向在校学生\n毕业后分期还款",
+    "description": "面向在校大学生的助学专项贷款，全程免息，毕业后按约定计划还款，助力学子完成学业。",
+    "id": 6,
+    "code": "LOAN-PRD-20231006",
+    "status": "已下架",
+    "minAmount": 1000,
+    "maxAmount": 8000,
+    "repaymentMethods": [
+      "到期一次性还本付息"
+    ]
+  }
+]

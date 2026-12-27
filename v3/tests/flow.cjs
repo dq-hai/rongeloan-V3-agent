@@ -1,0 +1,56 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ const p=await browser.newPage()
+ p.setDefaultTimeout(10000)
+ const click=t=>p.getByRole('button',{name:t,exact:true}).first().click()
+ const role=async r=>{
+   await click('关闭')
+   const done=p.waitForResponse(r=>r.url().includes('/workspace'))
+   await p.selectOption('header select',r)
+   await done;await click('查看')
+ }
+ const next=async(a,status)=>{
+   await click(a)
+   if(a==='复核通过'){
+     await p.getByLabel('核准金额（元）').fill('120000')
+     await p.getByLabel('核准期限（月）').fill('2')
+   }
+   if(a==='补件')await p.getByPlaceholder('补充材料名称或说明').fill('一季度经营流水')
+   const note=p.locator('textarea[placeholder="请填写处理意见"]')
+   if(await note.count())await note.fill('虚构材料已核对')
+   await p.locator('.drawer input[type=checkbox]').check()
+   await click('确认'+a)
+   await p.waitForFunction(expected=>document.querySelector('.detail p')?.innerText.includes(expected),status)
+   console.log(a,status)
+ }
+ try{
+   assert.match(process.env.FLOW_URL,/^http:\/\/127\.0\.0\.1:\d+$/)
+   await p.goto(process.env.FLOW_URL)
+   await click('新增申请')
+   await p.locator('.drawer input[type=number]').nth(1).fill('6')
+   await p.locator('.drawer input[type=checkbox]').first().check()
+   await p.locator('.drawer input[type=checkbox]').last().check()
+   await click('确认保存')
+   await next('补件','待补件');await p.getByText(/缺失材料.*一季度经营流水/).waitFor()
+   await next('补齐','待初审')
+   await next('提交复核','待复核')
+   await role('1')
+   await next('复核通过','待签约')
+   await p.getByText(/原申请.*150,000.*6 期/).waitFor()
+   await p.getByText(/120,000.*2 期/).first().waitFor()
+   assert.equal(await p.locator('.plan tbody tr').count(),2)
+   await next('模拟签约放款','还款中')
+   await click('关闭')
+   await p.selectOption('header select','2')
+   await click('贷后管理')
+   await p.getByText('RE260146').first().waitFor()
+   await click('查看')
+   await next('整期还款','还款中')
+   await p.getByText(/已还 1 期/).waitFor()
+   await next('整期还款','已结清')
+   console.log('FLOW PASS')
+ }catch(e){console.error(e);console.log((await p.innerText('body')).slice(-500));process.exitCode=1}
+ finally{await browser.close()}
+})()

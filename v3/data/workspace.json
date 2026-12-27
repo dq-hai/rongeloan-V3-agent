@@ -1,0 +1,77 @@
+{
+  "roles": [
+    "初审专员",
+    "复核主管",
+    "贷后专员",
+    "产品经理"
+  ],
+  "staff": [
+    "林知远",
+    "余清",
+    "宋嘉",
+    "杜宁"
+  ],
+  "owners": [
+    "林知远",
+    "严川",
+    "方悦"
+  ],
+  "apply": {
+    "amount": 150000,
+    "term": 12,
+    "income": 32000,
+    "debt": 2400,
+    "months": 28,
+    "purpose": "原料备货"
+  },
+  "quote": {
+    "amount": 200000,
+    "term": 12
+  },
+  "product": {
+    "method": "等额本金",
+    "rate": 4.5,
+    "fee": 0,
+    "limit": 30,
+    "on": true,
+    "minAmount": 1000,
+    "minTerm": 1,
+    "maxTerm": 60,
+    "minAge": 18,
+    "maxAge": 70,
+    "sellingPoints": "",
+    "description": "",
+    "category": "企业信用贷",
+    "upcoming": false
+  },
+  "prompts": [
+    "请核查 RE260145，起草补件提示",
+    "列出逾期未跟进清单",
+    "月偿付比调整至45%的策略回放",
+    "工作摘要",
+    "复核制度如何规定？"
+  ],
+  "profileDefaults": {
+    "minAmount": 1000,
+    "minTerm": 1,
+    "maxTerm": 60,
+    "minAge": 18,
+    "maxAge": 70,
+    "sellingPoints": "",
+    "description": "",
+    "category": "企业信用贷",
+    "upcoming": false
+  },
+  "settings": {
+    "approvalEnabled": true,
+    "defaultPageSize": 10,
+    "riskWarningThreshold": 0.3,
+    "announcement": ""
+  },
+  "productCategories": [
+    "企业信用贷",
+    "企业信用贷",
+    "三农专项",
+    "抵押贷款"
+  ]
+}

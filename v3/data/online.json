@@ -1,0 +1,67 @@
+{
+  "product": {
+    "method": "等额本金",
+    "rate": 4.5,
+    "fee": 0,
+    "limit": 30,
+    "on": true,
+    "minAmount": 1000,
+    "minTerm": 1,
+    "maxTerm": 60,
+    "minAge": 18,
+    "maxAge": 70,
+    "sellingPoints": "",
+    "description": "",
+    "category": "企业信用贷",
+    "upcoming": false
+  },
+  "quote": {
+    "amount": 200000,
+    "term": 12
+  },
+  "settings": {
+    "approvalEnabled": false,
+    "defaultPageSize": 10,
+    "riskWarningThreshold": 0.3,
+    "announcement": ""
+  },
+  "apply": {},
+  "prompts": [
+    "工作摘要",
+    "复核制度如何规定？"
+  ],
+  "rule": {
+    "ratio": 45,
+    "limit": 30,
+    "months": 12
+  },
+  "rules": [
+    {
+      "key": "ratio",
+      "code": "desk.ratio",
+      "field": "BURDEN_PCT",
+      "op": "GE",
+      "reason": "偿付比达到预警线",
+      "points": 0,
+      "enabled": true
+    },
+    {
+      "key": "limit",
+      "code": "desk.limit",
+      "field": "AMOUNT",
+      "op": "GE",
+      "reason": "金额达到预警线",
+      "points": 0,
+      "enabled": true
+    },
+    {
+      "key": "months",
+      "code": "desk.months",
+      "field": "MONTHS",
+      "op": "LT",
+      "reason": "经营时间较短",
+      "points": 0,
+      "enabled": true
+    }
+  ]
+}

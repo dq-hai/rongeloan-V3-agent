@@ -1,0 +1,119 @@
+name: rongedai
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: rongedai
+      MYSQL_USER: rongedai
+      MYSQL_PASSWORD: ${RONG_DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${RONG_REDIS_KEY:?}
+    command: ["sh","-ec","exec redis-server --requirepass \"$$REDISCLI_AUTH\" --maxmemory 256mb --maxmemory-policy allkeys-lru"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  broker:
+    image: rabbitmq:4-management
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: rong
+      RABBITMQ_DEFAULT_PASS: ${RONG_AMQP_KEY:?}
+    volumes: [rabbit:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 15s
+      retries: 8
+  vector:
+    image: qdrant/qdrant:v1.16.2
+    environment:
+      QDRANT__SERVICE__API_KEY: ${RONG_QDRANT_KEY:?}
+    volumes: [vector:/qdrant/storage]
+  api:
+    build: ../backend
+    environment:
+      RONG_BIND: 0.0.0.0
+      RONG_ALLOWED_ORIGINS: ${RONG_ALLOWED_ORIGINS:?}
+      RONG_DB_URL: jdbc:mysql://db:3306/rongedai?connectionTimeZone=UTC&sslMode=REQUIRED
+      RONG_DB_USER: rongedai
+      RONG_DB_PASSWORD: ${RONG_DB_PASSWORD:?}
+      RONG_JWT_SECRET: ${RONG_JWT_SECRET:?}
+      RONG_BOOTSTRAP_USER: ${RONG_BOOTSTRAP_USER:?}
+      RONG_BOOTSTRAP_PASSWORD: ${RONG_BOOTSTRAP_PASSWORD:-}
+      RONG_AI_KEY: ${RONG_AI_KEY:?}
+      RONG_METRICS_KEY: ${RONG_METRICS_KEY:?}
+      RONG_FILES: /materials
+      RONG_REDIS_URL: redis://:${RONG_REDIS_KEY:?}@redis:6379
+      RONG_AMQP_URL: amqp://rong:${RONG_AMQP_KEY:?}@broker:5672
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: [files:/materials]
+    healthcheck:
+      test: ["CMD-SHELL","bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /api/v3/health HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q businessReady <&3'"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+    restart: unless-stopped
+  ai:
+    build: ../ai-service
+    network_mode: service:api
+    environment:
+      RONG_API_URL: http://127.0.0.1:8080/api/v3
+      RONG_AI_KEY: ${RONG_AI_KEY:?}
+      RONG_QDRANT_URL: http://vector:6333
+      RONG_QDRANT_KEY: ${RONG_QDRANT_KEY:?}
+      RONG_MODEL_HOME: /models
+      MODEL_PATH: /weights/qwen.gguf
+    volumes:
+      - ../.local/models:/models:ro
+      - ../.local/weights:/weights:ro
+    depends_on: [api,vector]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=3)"]
+      interval: 15s
+      start_period: 30s
+  gateway:
+    image: nginx:alpine
+    ports: ["127.0.0.1:${RONG_HTTP_PORT:-8180}:8080"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on:
+      api: {condition: service_healthy}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    secrets: [metrics_key]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics:/prometheus
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${RONG_GRAFANA_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./grafana:/etc/grafana/provisioning:ro
+      - ./boards:/etc/grafana/boards:ro
+      - grafana:/var/lib/grafana
+secrets:
+  metrics_key:
+    file: ../.local/deploy/metrics.key
+volumes:
+  metrics:
+  grafana:
+  mysql:
+  rabbit:
+  vector:
+  files:

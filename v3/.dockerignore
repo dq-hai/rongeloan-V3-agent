@@ -1,0 +1,11 @@
+.venv
+.runtime
+node_modules
+dist
+.env*
+tests
+__pycache__
+**/__pycache__
+*.gguf
+*.sqlite*
+*.zip

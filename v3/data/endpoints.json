@@ -1,0 +1,346 @@
+[
+  {
+    "group": "认证",
+    "name": "管理员登录",
+    "method": "POST",
+    "auth": false,
+    "path": "/admin/login",
+    "body": {
+      "userName": "",
+      "username": "",
+      "password": ""
+    },
+    "prefills": []
+  },
+  {
+    "group": "认证",
+    "name": "注册管理员账号",
+    "method": "POST",
+    "auth": false,
+    "path": "/auth/register",
+    "body": {
+      "name": "",
+      "idCard": "",
+      "password": ""
+    },
+    "prefills": []
+  },
+  {
+    "group": "认证",
+    "name": "忘记密码（重置密码）",
+    "method": "POST",
+    "auth": false,
+    "path": "/auth/reset-password",
+    "body": {
+      "name": "",
+      "idCard": "",
+      "newPassword": ""
+    },
+    "prefills": []
+  },
+  {
+    "group": "认证",
+    "name": "修改密码（已登录）",
+    "method": "POST",
+    "auth": true,
+    "path": "/auth/change-password",
+    "noBase": true,
+    "body": {
+      "username": "",
+      "oldPassword": "",
+      "newPassword": ""
+    },
+    "prefills": []
+  },
+  {
+    "group": "用户管理",
+    "name": "获取用户档案列表",
+    "method": "GET",
+    "auth": true,
+    "path": "/user/list?page=1&pageSize=5",
+    "body": "",
+    "prefills": [
+      {
+        "label": "page=1",
+        "path": "/user/list?page=1&pageSize=5"
+      },
+      {
+        "label": "page=2",
+        "path": "/user/list?page=2&pageSize=5"
+      }
+    ]
+  },
+  {
+    "group": "用户管理",
+    "name": "获取用户详情",
+    "method": "GET",
+    "auth": true,
+    "path": "/user/10001",
+    "body": "",
+    "prefills": [
+      {
+        "label": "ID=10001",
+        "path": "/user/10001"
+      },
+      {
+        "label": "ID=10002",
+        "path": "/user/10002"
+      },
+      {
+        "label": "ID=demo_01",
+        "path": "/user/demo_01"
+      }
+    ]
+  },
+  {
+    "group": "用户管理",
+    "name": "提交风控操作",
+    "method": "POST",
+    "auth": true,
+    "path": "/user/10001/risk-action",
+    "body": {
+      "action": "标记重点观察",
+      "note": "信用源评分偏低，需人工复核"
+    },
+    "prefills": [
+      {
+        "label": "标记观察",
+        "body": {
+          "action": "标记重点观察",
+          "note": "信用源评分偏低"
+        }
+      },
+      {
+        "label": "解除标记",
+        "body": {
+          "action": "解除标记",
+          "note": ""
+        }
+      }
+    ]
+  },
+  {
+    "group": "用户管理",
+    "name": "用户数据录入",
+    "method": "POST",
+    "auth": true,
+    "path": "/user/data-input",
+    "body": {
+      "EXT_SOURCE_1": 0.85,
+      "EXT_SOURCE_2": 0.72,
+      "EXT_SOURCE_3": 0.63,
+      "ORGANIZATION_TYPE": "Bank",
+      "OCCUPATION_TYPE": "Managers",
+      "BIRTH_DATE": "1990-01-01",
+      "EMPLOYED_DATE": "2020-06-20",
+      "name": "示例客户"
+    },
+    "prefills": []
+  },
+  {
+    "group": "贷款申请",
+    "name": "获取贷款申请列表",
+    "method": "GET",
+    "auth": true,
+    "path": "/loan/applications?page=1&pageSize=20",
+    "body": "",
+    "prefills": [
+      {
+        "label": "全量",
+        "path": "/loan/applications?page=1&pageSize=200"
+      },
+      {
+        "label": "待处理",
+        "path": "/loan/applications?status=待处理&page=1&pageSize=20"
+      }
+    ]
+  },
+  {
+    "group": "贷款申请",
+    "name": "提交贷款审批结果",
+    "method": "POST",
+    "auth": true,
+    "path": "/loan/applications/APL-20231024001/approval",
+    "body": {
+      "action": "已放款",
+      "approvedAmount": 500000,
+      "loanTerm": 12,
+      "remark": "资料完整，准予放款"
+    },
+    "prefills": [
+      {
+        "label": "已放款",
+        "body": {
+          "action": "已放款",
+          "approvedAmount": 500000,
+          "loanTerm": 12,
+          "remark": ""
+        }
+      },
+      {
+        "label": "已驳回",
+        "body": {
+          "action": "已驳回",
+          "rejectReason": "信用评分不足"
+        }
+      },
+      {
+        "label": "待补件",
+        "body": {
+          "action": "待补件",
+          "supplementText": "请补充收入证明"
+        }
+      }
+    ]
+  },
+  {
+    "group": "贷款申请",
+    "name": "提交贷款申请",
+    "method": "POST",
+    "auth": true,
+    "path": "/loan/apply",
+    "body": {
+      "productId": 1,
+      "amount": 500000,
+      "period": 12,
+      "purpose": "business",
+      "totalPrice": 500000,
+      "repaymentMethod": "equal-principal-interest",
+      "contactInfo": {
+        "emergencyContact": "李四",
+        "emergencyPhone": "13800138000"
+      },
+      "userId": "10001"
+    },
+    "prefills": []
+  },
+  {
+    "group": "贷款产品",
+    "name": "获取贷款产品列表",
+    "method": "GET",
+    "auth": true,
+    "path": "/loan/products",
+    "body": "",
+    "prefills": []
+  },
+  {
+    "group": "贷款产品",
+    "name": "获取贷款产品详情",
+    "method": "GET",
+    "auth": true,
+    "path": "/loan/products/1",
+    "body": "",
+    "prefills": [
+      {
+        "label": "ID=1",
+        "path": "/loan/products/1"
+      },
+      {
+        "label": "ID=2",
+        "path": "/loan/products/2"
+      },
+      {
+        "label": "ID=3",
+        "path": "/loan/products/3"
+      }
+    ]
+  },
+  {
+    "group": "贷款产品",
+    "name": "新增贷款产品",
+    "method": "POST",
+    "auth": true,
+    "path": "/loan/products",
+    "body": {
+      "name": "测试产品",
+      "category": "消费金融",
+      "annualRate": 3.99,
+      "minAmount": 10000,
+      "maxAmount": 500000,
+      "minTerm": 6,
+      "maxTerm": 24,
+      "minAge": 18,
+      "maxAge": 60,
+      "repaymentMethods": [
+        "等额本息"
+      ],
+      "sellingPoints": "测试用途",
+      "description": "测试产品",
+      "status": "即将上线"
+    },
+    "prefills": []
+  },
+  {
+    "group": "贷款产品",
+    "name": "编辑贷款产品",
+    "method": "PUT",
+    "auth": true,
+    "path": "/loan/products/1",
+    "body": {
+      "name": "小微企业经营贷",
+      "category": "企业信用贷",
+      "annualRate": 3.65,
+      "minAmount": 10000,
+      "maxAmount": 5000000,
+      "minTerm": 6,
+      "maxTerm": 36,
+      "repaymentMethods": [
+        "等额本息",
+        "先息后本"
+      ]
+    },
+    "prefills": []
+  },
+  {
+    "group": "贷款产品",
+    "name": "修改贷款产品状态",
+    "method": "PATCH",
+    "auth": true,
+    "path": "/loan/products/1/status",
+    "body": {
+      "status": "销售中"
+    },
+    "prefills": [
+      {
+        "label": "销售中",
+        "body": {
+          "status": "销售中"
+        }
+      },
+      {
+        "label": "即将上线",
+        "body": {
+          "status": "即将上线"
+        }
+      },
+      {
+        "label": "已下架",
+        "body": {
+          "status": "已下架"
+        }
+      }
+    ]
+  },
+  {
+    "group": "全局设置",
+    "name": "获取全局设置",
+    "method": "GET",
+    "auth": true,
+    "path": "/settings",
+    "body": "",
+    "prefills": []
+  },
+  {
+    "group": "全局设置",
+    "name": "保存全局设置",
+    "method": "PUT",
+    "auth": true,
+    "path": "/settings",
+    "body": {
+      "approvalEnabled": true,
+      "riskWarningThreshold": 0.3,
+      "defaultPageSize": 5
+    },
+    "prefills": []
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "10001",
+    "user_id": "demo_01",
+    "name": "张三",
+    "OCCUPATION_TYPE": "经理",
+    "ORGANIZATION_TYPE": "银行",
+    "EXT_SOURCE_1": 0.85,
+    "EXT_SOURCE_2": 0.72,
+    "EXT_SOURCE_3": 0.63,
+    "BIRTH_DATE": "1990-01-01",
+    "EMPLOYED_DATE": "2020-06-20"
+  },
+  {
+    "id": "10002",
+    "user_id": "demo_02",
+    "name": "李芳",
+    "OCCUPATION_TYPE": "教师",
+    "ORGANIZATION_TYPE": "学校",
+    "EXT_SOURCE_1": 0.41,
+    "EXT_SOURCE_2": 0.38,
+    "EXT_SOURCE_3": 0.52,
+    "BIRTH_DATE": "1995-05-12",
+    "EMPLOYED_DATE": "2019-03-18"
+  },
+  {
+    "id": "10003",
+    "user_id": "demo_03",
+    "name": "王强",
+    "OCCUPATION_TYPE": "核心员工",
+    "ORGANIZATION_TYPE": "政府机关",
+    "EXT_SOURCE_1": 0.91,
+    "EXT_SOURCE_2": 0.86,
+    "EXT_SOURCE_3": 0.79,
+    "BIRTH_DATE": "1988-12-03",
+    "EMPLOYED_DATE": "2015-07-01"
+  },
+  {
+    "id": "10004",
+    "user_id": "demo_04",
+    "name": "赵敏",
+    "OCCUPATION_TYPE": "个体经营者",
+    "ORGANIZATION_TYPE": "商贸企业",
+    "EXT_SOURCE_1": 0.26,
+    "EXT_SOURCE_2": 0.35,
+    "EXT_SOURCE_3": 0.31,
+    "BIRTH_DATE": "1992-07-18",
+    "EMPLOYED_DATE": "2018-04-09"
+  }
+]

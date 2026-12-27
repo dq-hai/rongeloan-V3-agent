@@ -1,0 +1,25 @@
+{
+  "source": "example",
+  "records": [
+    {
+      "type": "customer",
+      "id": "TEST-001",
+      "data": {
+        "name": "演示客户",
+        "tags": [
+          "仅供验证"
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "id": "CASE-001",
+      "data": {
+        "customer": "TEST-001",
+        "amount": "10000.00",
+        "term": 12,
+        "state": "INITIAL"
+      }
+    }
+  ]
+}

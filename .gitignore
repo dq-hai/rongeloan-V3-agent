@@ -1,0 +1,33 @@
+# MCP server 依赖
+mcp-server/node_modules/
+
+# 含明文管理员密码，切勿提交
+.mcp.json
+
+# 日志
+server.log
+
+# 融e贷开发环境，包含隔离库、备份与本机依赖
+/.local/
+/backend/**/target/
+/v3/.runtime/
+/v3/.venv/
+/v3/dist/
+**/__pycache__/
+**/.pytest_cache/
+.env
+.env.local
+.env.*
+!.env.example
+
+# 本机工具、临时导出和其他作业
+/.codex/
+/.claude/
+/outputs/
+/assignment_data/
+**/node_modules/
+*.sqlite*
+*.gguf
+*.onnx
+*.pem
+*.key

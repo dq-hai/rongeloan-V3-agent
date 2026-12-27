@@ -1,0 +1,12 @@
+services:
+  demo:
+    build: .
+    ports:
+      - "127.0.0.1:5188:5188"
+    volumes:
+      - demo-data:/data
+      - ../ai-service:/ai-service:ro
+    environment:
+      APP_ENV: demo
+volumes:
+  demo-data: {}
