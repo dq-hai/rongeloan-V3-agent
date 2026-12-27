@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="20" role="img" aria-label="frontend Vue 3">
+  <title>frontend Vue 3</title>
+  <linearGradient id="shine" x2="0" y2="100%">
+    <stop stop-color="#fff" stop-opacity=".15"/>
+    <stop offset="1" stop-opacity=".07"/>
+  </linearGradient>
+  <clipPath id="round"><rect width="105" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#round)">
+    <rect width="60" height="20" fill="#555"/>
+    <rect x="60" width="45" height="20" fill="#0878ba"/>
+    <rect width="105" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,Microsoft YaHei,sans-serif" font-size="11">
+    <text x="30" y="14">frontend</text>
+    <text x="82.5" y="14">Vue 3</text>
+  </g>
+</svg>

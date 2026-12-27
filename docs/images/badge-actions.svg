@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="20" role="img" aria-label="执行操作 4 类">
+  <title>执行操作 4 类</title>
+  <linearGradient id="shine" x2="0" y2="100%">
+    <stop stop-color="#fff" stop-opacity=".15"/>
+    <stop offset="1" stop-opacity=".07"/>
+  </linearGradient>
+  <clipPath id="round"><rect width="102" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#round)">
+    <rect width="64" height="20" fill="#555"/>
+    <rect x="64" width="38" height="20" fill="#438505"/>
+    <rect width="102" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,Microsoft YaHei,sans-serif" font-size="11">
+    <text x="32" y="14">执行操作</text>
+    <text x="83" y="14">4 类</text>
+  </g>
+</svg>
